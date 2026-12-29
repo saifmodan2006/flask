@@ -19,14 +19,14 @@ handled in the shell, so :data:`.request` and :data:`.session` are not yet
 available.
 
 The easiest way to create a proper request context from the shell is by
-using the :attr:`~flask.Flask.test_request_context` method which creates
-us a :class:`~flask.ctx.RequestContext`:
+using :meth:`~flask.Flask.test_request_context`, which creates an
+:class:`~flask.ctx.AppContext` for a test request:
 
 >>> ctx = app.test_request_context()
 
 Normally you would use the ``with`` statement to make this context active, but
-in the shell it's easier to call :meth:`~.RequestContext.push` and
-:meth:`~.RequestContext.pop` manually:
+in the shell it's easier to call :meth:`~.AppContext.push` and
+:meth:`~.AppContext.pop` manually:
 
 >>> ctx.push()
 
@@ -49,7 +49,7 @@ This however can easily be done yourself.  Just call
 
 >>> ctx = app.test_request_context()
 >>> ctx.push()
->>> app.preprocess_request()
+>>> app.preprocess_request(ctx)
 
 Keep in mind that the :meth:`~flask.Flask.preprocess_request` function
 might return a response object, in that case just ignore it.
@@ -58,7 +58,7 @@ To shutdown a request, you need to trick a bit before the after request
 functions (triggered by :meth:`~flask.Flask.process_response`) operate on
 a response object:
 
->>> app.process_response(app.response_class())
+>>> app.process_response(ctx, app.response_class())
 <Response 0 bytes [200 OK]>
 >>> ctx.pop()
 
